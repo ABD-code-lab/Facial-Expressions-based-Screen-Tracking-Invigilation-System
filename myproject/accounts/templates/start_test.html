@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ test.title }} | Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #f3f4f6 0%, #e5e7eb 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .test-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header Card */
+        .test-header {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .test-info h2 {
+            color: #111827;
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.3rem;
+        }
+
+        .test-meta {
+            display: flex;
+            gap: 1rem;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        .timer {
+            background: #f3f4f6;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .timer-icon {
+            color: #4f46e5;
+            font-size: 1.1rem;
+        }
+
+        .timer-text {
+            font-weight: 500;
+            color: #1f2937;
+            letter-spacing: 0.02em;
+        }
+
+        .timer-value {
+            font-weight: 600;
+            color: #4f46e5;
+            background: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.2rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px -5px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            color: #4b5563;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 30px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Questions */
+        .questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: all 0.2s ease;
+        }
+
+        .question-card:hover {
+            border-color: #c7d2fe;
+            box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.1);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .question-number {
+            width: 36px;
+            height: 36px;
+            background: #f3f4f6;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #4f46e5;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            color: #111827;
+            font-size: 1.1rem;
+            font-weight: 500;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .option-item {
+            background: #f9fafb;
+            border: 2px solid #f3f4f6;
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option-item:hover {
+            background: #f3f4f6;
+            border-color: #c7d2fe;
+        }
+
+        .option-item.selected {
+            background: #eef2ff;
+            border-color: #4f46e5;
+        }
+
+        .option-marker {
+            width: 28px;
+            height: 28px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #4b5563;
+            font-size: 0.8rem;
+            border: 2px solid #e5e7eb;
+        }
+
+        .option-item.selected .option-marker {
+            background: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+
+        .option-text {
+            color: #1f2937;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        /* Submit Section */
+        .submit-section {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.5);
+            margin-top: 2rem;
+        }
+
+        .answered-count {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .answered-badge {
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 20px -8px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -8px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: white;
+            border-radius: 24px;
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #6b7280;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .test-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .submit-section {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <!-- Test Header -->
+        <div class="test-header">
+            <div class="test-info">
+                <h2>{{ test.title }}</h2>
+                <div class="test-meta">
+                    <span>📋 {{ questions|length }} questions</span>
+                    <span>⏱️ {{ test.duration }} minutes</span>
+                </div>
+            </div>
+            <div class="timer" id="timer">
+                <span class="timer-icon">⏳</span>
+                <span class="timer-text">Time remaining</span>
+                <span class="timer-value" id="time">--:--</span>
+            </div>
+        </div>
+
+        {% if questions %}
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-info">
+                <span>Progress</span>
+                <span id="answeredCount">0/{{ questions|length }} answered</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-info">
+                <button onclick="startExam()" class="btn-submit">Must Open Full Screen Before Starting Exam By Clicking Here</button>
+            </div>
+        </div>
+
+        <video id="localVideo" autoplay muted width="300" style="position: fixed; bottom: 20px; right: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000;"></video>
+
+        <!-- Questions Form -->
+        <form method="POST" id="testForm">
+            {% csrf_token %}
+            
+            <div class="questions-list">
+                {% for q in questions %}
+                <div class="question-card" data-question-id="{{ q.id }}">
+                    <div class="question-header">
+                        <span class="question-number">{{ forloop.counter }}</span>
+                        <span class="question-text">{{ q.question }}</span>
+                    </div>
+
+                    <div class="options-grid">
+                        <!-- Option A -->
+                        <label class="option-item" data-option="A">
+                            <input type="radio" name="question_{{ q.id }}" value="A" onchange="updateProgress()">
+                            <span class="option-marker">A</span>
+                            <span class="option-text">{{ q.option_a }}</span>
+                        </label>
+
+                        <!-- Option B -->
+                        <label class="option-item" data-option="B">
+                            <input type="radio" name="question_{{ q.id }}" value="B" onchange="updateProgress()">
+                            <span class="option-marker">B</span>
+                            <span class="option-text">{{ q.option_b }}</span>
+                        </label>
+
+                        <!-- Option C -->
+                        <label class="option-item" data-option="C">
+                            <input type="radio" name="question_{{ q.id }}" value="C" onchange="updateProgress()">
+                            <span class="option-marker">C</span>
+                            <span class="option-text">{{ q.option_c }}</span>
+                        </label>
+
+                        <!-- Option D -->
+                        <label class="option-item" data-option="D">
+                            <input type="radio" name="question_{{ q.id }}" value="D" onchange="updateProgress()">
+                            <span class="option-marker">D</span>
+                            <span class="option-text">{{ q.option_d }}</span>
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Submit Section -->
+            <div class="submit-section">
+                <div class="answered-count">
+                    <span class="answered-badge" id="answeredBadge">0 answered</span>
+                    <span style="color: #6b7280; font-size: 0.9rem;">{{ questions|length }} total</span>
+                </div>
+                <button type="button" class="btn-submit" id="submitBtn" onclick="submitWithProctoring()">
+                    Submit Assessment →
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No questions available for this test</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Helper function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Start proctoring when page loads
+        window.addEventListener('DOMContentLoaded', function() {
+            startProctoring();
+        });
+
+        async function startProctoring() {
+            try {
+                const response = await fetch('/api/start-proctoring/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        test_id: {{ test.id }},
+                        candidate_name: "{{ candidate_name }}"
+                    })
+                });
+                const data = await response.json();
+                console.log('Proctoring started:', data);
+            } catch(error) {
+                console.error('Error starting proctoring:', error);
+            }
+        }
+
+        async function submitWithProctoring() {
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '⏳ Submitting...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/stop-proctoring/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({})
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Proctoring stopped successfully:', data);
+                } else {
+                    console.error('Failed to stop proctoring');
+                }
+            } catch(error) {
+                console.error('Error stopping proctoring:', error);
+            }
+            
+            // Submit the form
+            document.getElementById('testForm').submit();
+        }
+
+        function sendCheatingEvent(eventType){
+            fetch("/log-cheating/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie('csrftoken')
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    event: eventType
+                })
+            })
+            .then(response => response.json())
+            .then(data => console.log("Event saved:", data))
+            .catch(error => console.log(error));
+        }
+    </script>
+
+    <script>
+        const roomName = "{{ room_name }}";
+        const role = "{{ role }}";
+
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(
+            protocol + '//' + window.location.host + '/ws/webrtc/' + roomName + '/'
+        );
+
+        let peer = new RTCPeerConnection({
+            iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+        });
+
+        let pendingCandidates = [];
+        let localStream = null;
+
+        // Get media with BOTH audio and video explicitly
+        const constraints = {
+            video: true,
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+            }
+        };
+
+        navigator.mediaDevices.getUserMedia(constraints)
+        .then(stream => {
+            localStream = stream;
+            document.getElementById("localVideo").srcObject = stream;
+            
+            // Log track info to verify audio is present
+            stream.getTracks().forEach(track => {
+                console.log(`Added ${track.kind} track:`, track.label);
+                peer.addTrack(track, stream);
+            });
+            
+            // Create offer after tracks are added
+            if(role === "candidate"){
+                peer.createOffer({
+                    offerToReceiveAudio: true,
+                    offerToReceiveVideo: true
+                }).then(offer => {
+                    return peer.setLocalDescription(offer);
+                }).then(() => {
+                    socket.send(JSON.stringify({ offer: peer.localDescription }));
+                }).catch(err => {
+                    console.error("Error creating offer:", err);
+                });
+            }
+        })
+        .catch(err => {
+            console.error("Could not access camera/mic:", err);
+            alert("Please allow camera and microphone access for the test.");
+        });
+
+        peer.onicecandidate = event => {
+            if(event.candidate && socket.readyState === WebSocket.OPEN){
+                socket.send(JSON.stringify({ candidate: event.candidate }));
+            }
+        };
+
+        socket.onmessage = async (e) => {
+            const data = JSON.parse(e.data);
+            
+            if(data.answer){
+                try {
+                    await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
+                    pendingCandidates.forEach(candidate => {
+                        peer.addIceCandidate(new RTCIceCandidate(candidate)).catch(err => {
+                            console.error("Error adding pending candidate:", err);
+                        });
+                    });
+                    pendingCandidates = [];
+                } catch(err) {
+                    console.error("Error setting remote description:", err);
+                }
+            }
+            
+            if(data.candidate){
+                try {
+                    if(peer.remoteDescription){
+                        await peer.addIceCandidate(new RTCIceCandidate(data.candidate));
+                    } else {
+                        pendingCandidates.push(data.candidate);
+                    }
+                } catch(err) {
+                    console.error("Error adding ICE candidate:", err);
+                }
+            }
+        };
+
+        // Add this to candidate's peer connection (if not already there)
+        peer.ontrack = (event) => {
+            console.log(`Candidate received ${event.track.kind} track`);
+            // This is for candidate to see organization's video if needed
+            const remoteVideo = document.getElementById("remoteVideo");
+            if (remoteVideo && event.streams[0]) {
+                remoteVideo.srcObject = event.streams[0];
+            }
+        };
+
+        peer.onconnectionstatechange = () => {
+            console.log("Connection state:", peer.connectionState);
+        };
+
+        window.addEventListener('beforeunload', () => {
+            if(localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            if(peer) {
+                peer.close();
+            }
+        });
+    </script>
+
+    <script>
+        function startExam(){
+            document.documentElement.requestFullscreen();
+        }
+
+        // TAB SWITCH DETECTION
+        document.addEventListener("visibilitychange", function(){
+            if(document.hidden){
+                sendCheatingEvent("Tab Switch");
+            }
+        });
+
+        // FULLSCREEN EXIT DETECTION
+        document.addEventListener("fullscreenchange", function(){
+            if(!document.fullscreenElement){
+                sendCheatingEvent("Fullscreen Exit");
+            }
+        });
+    </script>
+
+    <script>
+        // Update progress bar and answered count
+        function updateProgress() {
+            const totalQuestions = {{ questions|length }};
+            const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+            
+            // Update text
+            document.getElementById('answeredCount').textContent = `${answered}/${totalQuestions} answered`;
+            document.getElementById('answeredBadge').textContent = `${answered} answered`;
+            
+            // Update progress bar
+            const progress = (answered / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            // Enable/disable submit button
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = answered === 0;
+            }
+        }
+
+        // Visual selection indicator
+        document.querySelectorAll('.option-item').forEach(item => {
+            const radio = item.querySelector('input[type="radio"]');
+            
+            item.addEventListener('click', function(e) {
+                // Remove selected class from all options in this question
+                const questionCard = this.closest('.question-card');
+                questionCard.querySelectorAll('.option-item').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Trigger radio change
+                radio.checked = true;
+                updateProgress();
+            });
+            
+            // Preselect if radio already checked (for form resubmission)
+            if (radio.checked) {
+                item.classList.add('selected');
+            }
+        });
+
+        // Timer functionality
+        function startTimer(duration) {
+            let timer = duration;
+            const timeDisplay = document.getElementById('time');
+            
+            const interval = setInterval(() => {
+                const minutes = Math.floor(timer / 60);
+                const seconds = timer % 60;
+                
+                timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (--timer < 0) {
+                    clearInterval(interval);
+                    submitWithProctoring();
+                }
+                
+                // Warning when 5 minutes remaining
+                if (timer === 300) {
+                    alert('5 minutes remaining!');
+                }
+            }, 1000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            
+            // Start timer if duration exists
+            {% if test.duration %}
+            startTimer({{ test.duration }} * 60);
+            {% endif %}
+        });
+    </script>
+</body>
+</html>

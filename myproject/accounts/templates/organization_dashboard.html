@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Organization Dashboard | ProCert</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Sidebar styles */
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar.collapsed .sidebar-text {
+            display: none;
+        }
+        
+        .sidebar.collapsed .logo-text {
+            display: none;
+        }
+        
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(90deg, #2563eb 0%, #1e3a8a 100%);
+            color: white;
+        }
+        
+        .nav-item:hover:not(.active) {
+            background: #f1f5f9;
+            color: #1e3a8a;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-pending {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+        
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-warning {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Hover effects */
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Card styles */
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        /* Table styles */
+        .table-container {
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+        
+        /* Candidate avatar */
+        .candidate-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Main content area */
+        .main-content {
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* Notification badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Chart tooltip */
+        .chart-tooltip {
+            background: white;
+            border-radius: 8px;
+            padding: 8px 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed left-0 top-0 h-screen w-64 bg-white shadow-xl z-40 overflow-y-auto">
+        <!-- Logo Area -->
+        <div class="p-6 border-b border-gray-100">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                    <i class="fas fa-building text-white text-xl"></i>
+                </div>
+                <div class="logo-text">
+                    <div class="font-bold text-xl text-gray-800">ProCert</div>
+                    <div class="text-xs text-gray-500">Organization Portal</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Organization Profile -->
+        <div class="p-4 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl flex items-center justify-center text-white font-bold text-xl shadow-inner">
+                    T
+                </div>
+                <div>
+                    <div class="font-semibold text-gray-800">TechCorp Inc.</div>
+                    <div class="text-xs text-gray-500 flex items-center mt-1">
+                        <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+                        Active
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 text-xs text-gray-600 bg-white/50 rounded-lg p-2">
+                <div class="flex justify-between mb-1">
+                    <span>Plan: Enterprise</span>
+                    <span class="font-semibold text-blue-600">99%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 99%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="p-4">
+            <div class="text-xs uppercase tracking-wider text-gray-400 font-semibold px-3 mb-2">Main</div>
+            
+            <a href="/organization-dashboard" class="nav-item active flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all">
+                <i class="fas fa-home w-5"></i>
+                <span class="sidebar-text">Dashboard</span>
+            </a>
+            
+            <a href="/org-candidates" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all text-gray-700">
+                <i class="fas fa-users w-5"></i>
+                <span class="sidebar-text">Candidates</span>
+                <span class="ml-auto bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full sidebar-text">{{total_candidates}}</span>
+            </a>
+            
+            <a href="/tests" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all text-gray-700">
+                <i class="fas fa-calendar-check w-5"></i>
+                <span class="sidebar-text">Exams</span>
+                <span class="ml-auto bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full sidebar-text">{{total_tests}}</span>
+            </a>
+            
+            <a href="/results" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all text-gray-700">
+                <i class="fas fa-clipboard-list w-5"></i>
+                <span class="sidebar-text">Results</span>
+            </a>
+            
+            <div class="text-xs uppercase tracking-wider text-gray-400 font-semibold px-3 mt-6 mb-2">Management</div>
+            
+            <a href="/create-test" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all text-gray-700">
+                <i class="fas fa-chart-bar w-5"></i>
+                <span class="sidebar-text">Add Exam</span>
+            </a>
+            
+            <a href="/organization-dashboard/add-candidate" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all text-gray-700">
+                <i class="fas fa-user-plus text-gray-400 group-hover:text-blue-600 text-xl mb-1"></i>
+                <span class="sidebar-text">Add Candidate</span>
+            </a>
+            
+            <a href="/live-tracking" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all text-gray-700">
+                <i class="fas fa-video w-5"></i>
+                <span class="sidebar-text">Track Live</span>
+            <a href="{% url 'organization_reports' %}" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl mb-1 transition-all text-gray-700">
+    <i class="fas fa-chart-line w-5"></i>
+    <span class="sidebar-text">AI Reports</span>
+    <span class="ml-auto bg-red-100 text-red-600 text-xs px-2 py-1 rounded-full sidebar-text">{{ total_reports }}</span>
+</a>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100 bg-white">
+            <button id="toggleSidebar" class="flex items-center space-x-3 px-4 py-3 w-full rounded-xl hover:bg-gray-50 transition-all text-gray-600">
+                <i class="fas fa-chevron-left w-5"></i>
+                <span class="sidebar-text">Collapse</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="main-content ml-64 p-8">
+        <!-- Top Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Welcome back, {{username}}! 👋</h1>
+                <p class="text-gray-500 mt-1">Here's what's happening with your candidates today.</p>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <!-- Date -->
+                <div class="text-sm text-gray-500 flex items-center bg-gray-100 px-4 py-2 rounded-xl">
+                    <i class="far fa-calendar mr-2"></i>
+                    {{current_date}}
+                </div>
+            </div>
+        </div>
+
+        {{live_tests}}
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div class="stat-card hover-lift">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-green-600 bg-green-50 px-3 py-1 rounded-full">+15%</span>
+                </div>
+                <h3 class="text-gray-500 text-sm mb-1">Total Candidates</h3>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-800">{{total_candidates}}</p>
+                    <span class="text-xs text-gray-400">+124 this month</span>
+                </div>
+            </div>
+
+            <div class="stat-card hover-lift">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-gray-500 text-sm mb-1">Completed Exams</h3>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-800">{{total_tests}}</p>
+                    <span class="text-xs text-gray-400">68% completion</span>
+                </div>
+            </div>
+
+            <div class="stat-card hover-lift">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-clock text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-gray-500 text-sm mb-1">Results Generated</h3>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-800">{{results}}</p>
+                    <span class="text-xs text-gray-400">Active now</span>
+                </div>
+            </div>
+
+            <!-- <div class="stat-card hover-lift">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-trophy text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-gray-500 text-sm mb-1">Avg. Score</h3>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-800">87%</p>
+                    <span class="text-xs text-gray-400">+2.5% vs last month</span>
+                </div>
+            </div> -->
+        </div>
+        <!-- {% if test.id %} -->
+        
+        <!-- {% endif %} -->
+            <!-- <button>Monitor Live</button> -->
+
+        <!-- Quick Actions & Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-bolt text-yellow-500 mr-2"></i>
+                    Quick Actions
+                </h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button class="p-3 bg-gray-50 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all group text-center">
+                        <a href="/organization-dashboard/add-candidate">
+                            <i class="fas fa-user-plus text-gray-400 group-hover:text-blue-600 text-xl mb-1"></i>
+                            <span class="text-xs text-gray-600 group-hover:text-blue-600 block">Add Candidate</span>
+                        </a>
+                    </button>
+                    <button class="p-3 bg-gray-50 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all group text-center">
+                        <a href="/create-test">
+                            <i class="fas fa-calendar-plus text-gray-400 group-hover:text-blue-600 text-xl mb-1"></i>
+                            <span class="text-xs text-gray-600 group-hover:text-blue-600 block">Schedule Exam</span>
+                        </a>
+                    </button>
+                    <button class="p-3 bg-gray-50 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all group text-center">
+                        <a href="/results">
+                            <i class="fas fa-file-pdf text-gray-400 group-hover:text-blue-600 text-xl mb-1"></i>
+                            <span class="text-xs text-gray-600 group-hover:text-blue-600 block">View Results</span>
+                        </a>
+                    </button>
+                    <button class="p-3 bg-gray-50 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all group text-center">
+                        <a href="{% url 'org_alerts' %}">
+                            <i class="fas fa-envelope text-gray-400 group-hover:text-blue-600 text-xl mb-1"></i>
+                        <span class="text-xs text-gray-600 group-hover:text-blue-600 block">View Cheating Alerts</span>
+                        </a>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Exam Progress Chart -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Exam Completion Rate</h3>
+                    <select class="text-sm border border-gray-200 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Last 3 months</option>
+                    </select>
+                </div>
+                <div class="h-48 flex items-end space-x-2">
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-100 rounded-t-lg" style="height: 120px;"></div>
+                        <span class="text-xs mt-2 text-gray-600">Mon</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-100 rounded-t-lg" style="height: 95px;"></div>
+                        <span class="text-xs mt-2 text-gray-600">Tue</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-100 rounded-t-lg" style="height: 140px;"></div>
+                        <span class="text-xs mt-2 text-gray-600">Wed</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-100 rounded-t-lg" style="height: 110px;"></div>
+                        <span class="text-xs mt-2 text-gray-600">Thu</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-100 rounded-t-lg" style="height: 85px;"></div>
+                        <span class="text-xs mt-2 text-gray-600">Fri</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-100 rounded-t-lg" style="height: 70px;"></div>
+                        <span class="text-xs mt-2 text-gray-600">Sat</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-100 rounded-t-lg" style="height: 50px;"></div>
+                        <span class="text-xs mt-2 text-gray-600">Sun</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Candidates Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-xl font-semibold text-gray-800">Recent Candidates</h2>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-3 py-1 rounded-full">{{total_candidates}} total</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto table-container">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Candidate</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <!-- Candidate 1 -->
+                         {% for candidate in candidates %}
+                        <tr class="hover:bg-gray-50 transition-colors group">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full candidate-avatar mr-3"></div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">{{candidate.username}}</div>
+                                        <div class="text-xs text-gray-500">{{candidate.id}}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{candidate.email}}</div>
+                                <div class="text-xs text-gray-400 flex items-center gap-1 mt-1">
+                                        <i class="fas fa-check-circle text-green-500 text-xs"></i>
+                                        Verified
+                                    </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="w-32">
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-gray-600">Progress</span>
+                                        <span class="font-medium text-gray-900">75%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 75%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="status-badge status-active">
+                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
+                                    Active
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer -->
+            <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+                <div class="text-sm text-gray-500">
+                    Showing 1 to 4 of 156 candidates
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-500 hover:bg-gray-50" disabled>
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <button class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm">1</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 text-sm">2</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 text-sm">3</button>
+                    <span class="text-gray-400">...</span>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 text-sm">16</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-500 hover:bg-gray-50">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const toggleBtn = document.getElementById('toggleSidebar');
+        let sidebarCollapsed = false;
+
+        toggleBtn.addEventListener('click', () => {
+            sidebarCollapsed = !sidebarCollapsed;
+            
+            if (sidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.remove('ml-64');
+                mainContent.classList.add('ml-20');
+                toggleBtn.querySelector('span').textContent = 'Expand';
+                toggleBtn.querySelector('i').classList.remove('fa-chevron-left');
+                toggleBtn.querySelector('i').classList.add('fa-chevron-right');
+            } else {
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('ml-20');
+                mainContent.classList.add('ml-64');
+                toggleBtn.querySelector('span').textContent = 'Collapse';
+                toggleBtn.querySelector('i').classList.remove('fa-chevron-right');
+                toggleBtn.querySelector('i').classList.add('fa-chevron-left');
+            }
+        });
+
+        // Search functionality
+        const searchInput = document.querySelector('input[placeholder="Search candidates..."]');
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Notification bell animation
+        const notificationBell = document.querySelector('.fa-bell');
+        notificationBell.addEventListener('click', function() {
+            this.classList.add('animate-pulse');
+            setTimeout(() => {
+                this.classList.remove('animate-pulse');
+            }, 300);
+        });
+
+        // Active nav item handling
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (!this.classList.contains('active')) {
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Quick action buttons
+        const actionButtons = document.querySelectorAll('.grid-cols-2 button');
+        actionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const action = this.querySelector('span').textContent;
+            });
+        });
+
+        // Status badge tooltips
+        const statusBadges = document.querySelectorAll('.status-badge');
+        statusBadges.forEach(badge => {
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+                this.style.transition = 'transform 0.2s ease';
+            });
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+        // Auto-refresh simulation (every 30 seconds)
+        setInterval(() => {
+            // Simulate data refresh
+            console.log('Refreshing dashboard data...');
+            const timestamp = new Date().toLocaleTimeString();
+            document.querySelector('.text-gray-500.bg-gray-100').innerHTML = `
+                <i class="far fa-calendar mr-2"></i>
+                Feb 14, 2026 • ${timestamp}
+            `;
+        }, 30000);
+
+        // Chart bars animation on load
+        window.addEventListener('load', () => {
+            const bars = document.querySelectorAll('.bg-blue-100.rounded-t-lg');
+            bars.forEach((bar, index) => {
+                const targetHeight = bar.style.height;
+                bar.style.height = '0';
+                setTimeout(() => {
+                    bar.style.height = targetHeight;
+                    bar.style.transition = 'height 0.5s ease';
+                }, 100 * index);
+            });
+        });
+
+        // Export button
+        document.querySelector('.fa-download').parentElement.addEventListener('click', () => {
+            alert('Exporting candidate data...');
+        });
+
+        // Filter button
+        document.querySelector('.fa-filter').parentElement.addEventListener('click', () => {
+        });
+
+        // Action buttons for candidates
+        document.querySelectorAll('tbody button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const action = this.title;
+                const candidate = this.closest('tr').querySelector('.font-medium').textContent;
+                alert(`${action} for ${candidate}`);
+            });
+        });
+
+        // View all exams button
+        document.querySelector('.text-blue-600.hover\\:text-blue-800').addEventListener('click', (e) => {
+            e.preventDefault();
+        });
+
+        // Hover effect for stat cards
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px)';
+                this.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+                this.style.boxShadow = '';
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K for search focus
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+            
+            // Escape to clear search
+            if (e.key === 'Escape' && document.activeElement === searchInput) {
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input'));
+            }
+            
+            // Ctrl/Cmd + B to toggle sidebar
+            if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+                e.preventDefault();
+                toggleBtn.click();
+            }
+        });
+
+        // Add placeholder text for search
+        searchInput.placeholder = 'Search candidates... (Ctrl+K)';
+    </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin - Payment Management</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .status-badge {
+            @apply px-2 py-1 rounded-full text-xs font-semibold;
+        }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-inactive { background: #fee2e2; color: #991b1b; }
+        .payment-pending { background: #fef3c7; color: #92400e; }
+        .payment-approved { background: #dcfce7; color: #166534; }
+        .payment-rejected { background: #fee2e2; color: #991b1b; }
+        .action-btn {
+            @apply px-3 py-1 rounded-lg text-sm font-medium transition-all;
+        }
+        .btn-approve { background: #22c55e; color: white; }
+        .btn-approve:hover { background: #16a34a; }
+        .btn-pending { background: #eab308; color: white; }
+        .btn-pending:hover { background: #ca8a04; }
+        .btn-reject { background: #ef4444; color: white; }
+        .btn-reject:hover { background: #dc2626; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th { background: #f8fafc; padding: 12px; text-align: left; font-weight: 600; color: #1e293b; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        tr:hover { background: #f8fafc; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center gap-3 mb-2">
+            <i class="fas fa-credit-card text-blue-600 text-3xl"></i>
+            <h1 class="text-3xl font-bold text-gray-800">Organization Payments</h1>
+        </div>
+        <p class="text-gray-600">Manage and verify organization subscription payments</p>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead>
+                    <tr>
+                        <th>Organization Name</th>
+                        <th>Receipt</th>
+                        <th>Email</th>
+                        <th>Submitted At</th>
+                        <th>Record Status</th>
+                        <th>Payment Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td class="font-medium">{{ payment.org_name }}</td>
+                        <td>
+                            {% if payment.receipt %}
+                            <a href="{{ payment.receipt.url }}" target="_blank" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-image mr-1"></i> View Receipt
+                            </a>
+                            {% else %}
+                            <span class="text-gray-400">No receipt</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ payment.org_email }}</td>
+                        <td>{{ payment.created_at|date:"M d, Y, g:i a" }}</td>
+                        <td>
+                            <span class="status-badge {% if payment.record_status == 'active' %}status-active{% else %}status-inactive{% endif %}">
+                                <i class="fas {% if payment.record_status == 'active' %}fa-check-circle{% else %}fa-ban{% endif %} mr-1"></i>
+                                {{ payment.record_status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge payment-{{ payment.payment_status }}">
+                                <i class="fas 
+                                    {% if payment.payment_status == 'approved' %}fa-check-circle
+                                    {% elif payment.payment_status == 'pending' %}fa-clock
+                                    {% else %}fa-times-circle{% endif %} mr-1"></i>
+                                {{ payment.payment_status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <!-- Approve Button -->
+                                <form method="POST" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                                    <input type="hidden" name="payment_status" value="approved">
+                                    <input type="hidden" name="action" value="update_payment_status">
+                                    <button type="submit" class="action-btn btn-approve" 
+                                            {% if payment.record_status == 'inactive' %}disabled style="opacity:0.5"{% endif %}>
+                                        <i class="fas fa-check mr-1"></i> Approve
+                                    </button>
+                                </form>
+                                
+                                <!-- Pending Button -->
+                                <form method="POST" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                                    <input type="hidden" name="payment_status" value="pending">
+                                    <input type="hidden" name="action" value="update_payment_status">
+                                    <button type="submit" class="action-btn btn-pending"
+                                            {% if payment.record_status == 'inactive' %}disabled style="opacity:0.5"{% endif %}>
+                                        <i class="fas fa-clock mr-1"></i> Pending
+                                    </button>
+                                </form>
+                                
+                                <!-- Reject Button -->
+                                <form method="POST" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                                    <input type="hidden" name="payment_status" value="rejected">
+                                    <input type="hidden" name="action" value="update_payment_status">
+                                    <button type="submit" class="action-btn btn-reject"
+                                            {% if payment.record_status == 'inactive' %}disabled style="opacity:0.5"{% endif %}>
+                                        <i class="fas fa-times mr-1"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-8 text-gray-500">
+                            <i class="fas fa-inbox text-4xl mb-2 block"></i>
+                            No payment records found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Legend -->
+    <div class="mt-6 flex gap-6 justify-center">
+        <div class="flex items-center gap-2">
+            <span class="status-badge status-active"><i class="fas fa-check-circle"></i> Active</span>
+            <span class="text-sm text-gray-600">Record is active</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="status-badge status-inactive"><i class="fas fa-ban"></i> Inactive</span>
+            <span class="text-sm text-gray-600">Organization deleted</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="status-badge payment-approved"><i class="fas fa-check-circle"></i> Approved</span>
+            <span class="text-sm text-gray-600">Payment verified</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="status-badge payment-pending"><i class="fas fa-clock"></i> Pending</span>
+            <span class="text-sm text-gray-600">Awaiting verification</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="status-badge payment-rejected"><i class="fas fa-times-circle"></i> Rejected</span>
+            <span class="text-sm text-gray-600">Payment declined</span>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Organizations | ProCert Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Table styles */
+        .table-container {
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-pending {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+        
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        /* Hover effects */
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Delete confirmation modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-gray-100 min-h-screen">
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Delete Organization</h3>
+                <p class="text-gray-500 mb-6">Are you sure you want to delete <span id="orgName" class="font-semibold"></span>? This action cannot be undone.</p>
+                <div class="flex gap-3">
+                    <button onclick="closeDeleteModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </button>
+                    <a href="#" id="confirmDeleteBtn" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                        Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto p-8">
+        <!-- Header with breadcrumb -->
+        <div class="mb-8">
+            <div class="flex items-center text-sm text-gray-500 mb-2">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-blue-600 transition-colors">Dashboard</a>
+                <i class="fas fa-chevron-right mx-2 text-xs"></i>
+                <span class="text-gray-700 font-medium">Organizations</span>
+            </div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">Organizations</h1>
+                    <p class="text-gray-500">Manage all registered organizations and their details</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="/admin-dashboard">
+                        <button class="px-4 py-2 bg-white border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2">
+                        <i class="fas fa-download text-sm"></i>
+                        Back to Dashboard
+                        </button>
+                    </a>
+                    <a href="/register">
+                        <button class="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors flex items-center gap-2">
+                        <i class="fas fa-plus-circle"></i>
+                        Add Organization
+                        </button>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover-lift">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-building text-blue-600"></i>
+                    </div>
+                    <span class="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full">Total</span>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ organizations|length|default:"0" }}</p>
+                <p class="text-sm text-gray-500">Total Organizations</p>
+            </div>
+            
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover-lift">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-600"></i>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ organizations|length|default:"0" }}</p>
+                <p class="text-sm text-gray-500">Active Organizations</p>
+            </div>
+            
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover-lift">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-users text-purple-600"></i>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{candidates}}</p>
+                <p class="text-sm text-gray-500">Total Candidates</p>
+            </div>
+            
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover-lift">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-calendar-check text-orange-600"></i>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{tests}}</p>
+                <p class="text-sm text-gray-500">Active Exams</p>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-6">
+            <div class="flex flex-wrap gap-4 items-right">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" placeholder="Search organizations..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+            </div>
+        </div>
+
+        <!-- Organizations Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <!-- Table Header with Info -->
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-lg font-semibold text-gray-800">Organizations List</h2>
+                    <span class="bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">
+                        {{ organizations|length|default:"0" }} entries
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Last updated: {% now "F j, Y, g:i a" %}</span>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto table-container">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-hashtag"></i>
+                                    <span>ID</span>
+                                </div>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-building"></i>
+                                    <span>Organization</span>
+                                </div>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-envelope"></i>
+                                    <span>Email</span>
+                                </div>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-user-tag"></i>
+                                    <span>Role</span>
+                                </div>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-calendar"></i>
+                                    <span>Joined</span>
+                                </div>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-flag"></i>
+                                    <span>Status</span>
+                                </div>
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-tasks"></i>
+                                    <span>Actions</span>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for org in organizations %}
+                        <tr class="hover:bg-gray-50 transition-colors group">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                #{{ org.id|stringformat:"03d" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white text-sm font-bold mr-3 shadow-sm group-hover:shadow transition-shadow">
+                                        {{ org.username|default:"O"|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">{{ org.username|default:"TechCorp Inc." }}</div>
+                                        <div class="text-xs text-gray-500">@{{ org.username|default:"techcorp"|lower }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-600">{{ org.email|default:"contact@techcorp.com" }}</div>
+                                <div class="text-xs text-gray-400">Verified</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-3 py-1 text-xs font-medium bg-purple-100 text-purple-800 rounded-full">
+                                    {{ org.role|default:"Enterprise" }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {{ org.date_joined|default:"Feb 10, 2026" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if org.is_active %}
+    <span class="status-badge status-active">
+        <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
+        Active
+    </span>
+{% else %}
+    <span class="status-badge status-inactive">
+        <span class="w-1.5 h-1.5 bg-red-500 rounded-full mr-1.5"></span>
+        Inactive
+    </span>
+{% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex items-center gap-3">
+                                    <!-- <button class="text-blue-600 hover:text-blue-900 transition-colors" title="View Details" onclick="viewOrganization('{{ org.id }}')">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                    <button class="text-green-600 hover:text-green-900 transition-colors" title="Edit Organization" onclick="editOrganization('{{ org.id }}')">
+                                        <i class="far fa-edit"></i>
+                                    </button> -->
+                                    <form method="POST" action="{% url 'delete_organization' org.id %}" style="display: inline;" onsubmit="return confirm('Delete {{ org.username }}? This will also deactivate their payment records.');">
+    {% csrf_token %}
+    <button type="submit" class="text-red-600 hover:text-red-900 transition-colors" title="Delete Organization">
+        <i class="far fa-trash-alt"></i> Delete
+    </button>
+</form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                        <i class="fas fa-building text-gray-400 text-3xl"></i>
+                                    </div>
+                                    <h3 class="text-lg font-medium text-gray-900 mb-2">No organizations found</h3>
+                                    <p class="text-gray-500 mb-4">Get started by adding your first organization</p>
+                                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center gap-2">
+                                        <i class="fas fa-plus-circle"></i>
+                                        Add Organization
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer with Pagination -->
+            <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+                <div class="text-sm text-gray-500">
+                    Showing <span class="font-medium">1</span> to <span class="font-medium">{{ organizations|length|default:"0" }}</span> of <span class="font-medium">{{ organizations|length|default:"0" }}</span> results
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors" disabled>
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <button class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm">1</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">2</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">3</button>
+                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Delete modal functionality
+        const modal = document.getElementById('deleteModal');
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        const orgNameSpan = document.getElementById('orgName');
+
+        function showDeleteModal(orgId, orgName) {
+            orgNameSpan.textContent = orgName;
+            confirmBtn.href = "/organizations/delete/" + orgId + "/";
+            modal.classList.add('active');
+            
+            // Prevent body scrolling
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDeleteModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeDeleteModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeDeleteModal();
+            }
+        });
+
+        // View organization function
+        function viewOrganization(orgId) {
+            // Implement view functionality
+            console.log('View organization:', orgId);
+        }
+
+        // Edit organization function
+        function editOrganization(orgId) {
+            // Implement edit functionality
+            console.log('Edit organization:', orgId);
+        }
+
+        // Search functionality
+        const searchInput = document.querySelector('input[placeholder="Search organizations..."]');
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr:not(.no-results)');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Filter buttons
+        const filterButtons = document.querySelectorAll('.flex.gap-3.flex-wrap button');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                });
+                
+                this.classList.remove('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                this.classList.add('bg-blue-600', 'text-white');
+                
+                // Implement filter logic here
+                const filter = this.textContent.trim();
+                console.log('Filter by:', filter);
+            });
+        });
+
+        // Initialize tooltips
+        document.querySelectorAll('[title]').forEach(element => {
+            element.addEventListener('mouseenter', function(e) {
+                // Custom tooltip implementation if needed
+            });
+        });
+    </script>
+</body>
+</html>

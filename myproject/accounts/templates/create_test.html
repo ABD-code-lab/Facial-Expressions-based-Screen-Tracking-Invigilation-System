@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Assessment | Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 50%;
+            padding: 2.5rem;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.75rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #aaa;
+            font-weight: 300;
+        }
+
+        .duration-hint {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .duration-presets {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .preset-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 30px;
+            background: white;
+            color: #666;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+        }
+
+        .csrf-token {
+            display: none;
+        }
+
+        .footer-note {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: #999;
+            font-size: 0.85rem;
+            border-top: 1px solid #eee;
+            padding-top: 1.5rem;
+        }
+
+        /* Custom number input styling */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            opacity: 0.5;
+            height: 24px;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <h1>Create assessment</h1>
+            <p>Configure your test parameters below</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="title">Test title</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📝</span>
+                    <input 
+                        type="text" 
+                        id="title"
+                        name="title" 
+                        placeholder="e.g., Mathematics Final Exam"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Duration (minutes)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">⏱️</span>
+                    <input 
+                        type="number" 
+                        id="duration"
+                        name="duration" 
+                        placeholder="120"
+                        min="1"
+                        max="480"
+                        required
+                    >
+                </div>
+                <div class="duration-hint">
+                    <span>Recommended: 60-180 minutes</span>
+                    <span>Max: 480 min (8 hours)</span>
+                </div>
+                <div class="duration-presets">
+                    <span class="preset-btn" onclick="document.getElementById('duration').value=30">30 min</span>
+                    <span class="preset-btn" onclick="document.getElementById('duration').value=60">1 hour</span>
+                    <span class="preset-btn" onclick="document.getElementById('duration').value=90">1.5 hours</span>
+                    <span class="preset-btn" onclick="document.getElementById('duration').value=120">2 hours</span>
+                    <span class="preset-btn" onclick="document.getElementById('duration').value=180">3 hours</span>
+                </div>
+            </div>
+
+            <button type="submit">
+                <span>Create test</span>
+                <span style="font-size: 1.2rem;">→</span>
+            </button>
+        </form>
+
+        <div class="footer-note">
+            Secure assessment platform • Enterprise grade
+        </div>
+    </div>
+
+    <script>
+        // Optional: Add input validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const duration = document.getElementById('duration').value;
+            if (duration < 1) {
+                e.preventDefault();
+                alert('Duration must be at least 1 minute');
+            }
+        });
+
+        // Smooth preset button clicks
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                this.style.color = 'white';
+                this.style.borderColor = 'transparent';
+                
+                setTimeout(() => {
+                    this.style.background = 'white';
+                    this.style.color = '#666';
+                    this.style.borderColor = '#e0e0e0';
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>

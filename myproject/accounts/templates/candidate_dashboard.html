@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Candidate Consent | Professional Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #eef2f6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .consent-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 90%;
+            padding: 48px;
+        }
+
+        h2 {
+            color: #1a2639;
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #5b687c;
+            font-size: 16px;
+            margin-bottom: 36px;
+            font-weight: 400;
+            text-align: center;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 24px;
+        }
+
+        .rules-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 32px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .rules-title {
+            color: #1e3a8a;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rules-title::before {
+            content: "📋";
+            font-size: 22px;
+        }
+
+        ul {
+            list-style: none;
+            line-height: 1.6;
+        }
+
+        li {
+            color: #2d3a4f;
+            padding: 12px 0 12px 32px;
+            border-bottom: 1px solid #e2e8f0;
+            position: relative;
+            font-size: 15px;
+        }
+
+        li:last-child {
+            border-bottom: none;
+        }
+
+        li::before {
+            content: "•";
+            color: #2563eb;
+            font-size: 20px;
+            position: absolute;
+            left: 8px;
+            top: 10px;
+        }
+
+        .warning-note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 24px 0 32px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .warning-note::before {
+            content: "⚠️";
+            font-size: 20px;
+        }
+
+        .warning-note p {
+            color: #92400e;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .consent-checkbox {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 32px 0;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .consent-checkbox:hover {
+            border-color: #cbd5e0;
+        }
+
+        label {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            color: #2d3a4f;
+            font-size: 16px;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: #1e3a8a;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checkbox-text {
+            font-weight: 500;
+        }
+
+        .checkbox-text strong {
+            color: #1e3a8a;
+        }
+
+        .permission-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin: 0 4px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 14px 32px;
+            background: transparent;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.5px;
+            min-width: 200px;
+        }
+
+        button a {
+            text-decoration: none;
+        }
+
+        button:hover {
+            background: transparent;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .back-button {
+            background: white;
+            color: #1e3a8a;
+            border: 2px solid #e2e8f0;
+        }
+
+        .back-button:hover {
+            background: #f8fafc;
+            border-color: #cbd5e0;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .device-status {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #edf2f7;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #5b687c;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.inactive {
+            background: #94a3b8;
+        }
+
+        @media (max-width: 640px) {
+            .consent-container {
+                padding: 30px 24px;
+            }
+
+            h2 {
+                font-size: 28px;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .device-status {
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+
+            #btnfortest {
+                color: white;
+                text-decoration: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="consent-container">
+        <h2>Exam Consent & Rules</h2>
+        <p class="subtitle">Please review and accept the examination guidelines</p>
+        
+        <div class="rules-section">
+            <div class="rules-title">Examination Rules</div>
+            <ul>
+                <li>No cheating or using unauthorized materials</li>
+                <li>Camera access will be used to monitor your presence during the exam</li>
+                <li>Microphone access will be used to detect unauthorized communication</li>
+                <li>Do not switch tabs or exit fullscreen; this may be logged as a violation</li>
+                <li>Follow all instructions given by the system and exam administrators</li>
+                <li>Any violation of rules may result in disqualification</li>
+            </ul>
+        </div>
+
+        <div class="warning-note">
+            <p>By proceeding, you grant permission for camera and microphone access. This is mandatory for exam proctoring and cannot be bypassed.</p>
+        </div>
+
+        <form method="POST" action="" id="consentForm">
+            {% csrf_token %}
+            
+            <div class="consent-checkbox">
+                <label>
+                    <input type="checkbox" name="agree" required>
+                    <span class="checkbox-text">
+                        I have read, understood, and agree to all examination rules and consent to 
+                        <strong>camera</strong> <span class="permission-badge">📹 Required</span> and 
+                        <strong>microphone</strong> <span class="permission-badge">🎤 Required</span> access for the duration of the test.
+                    </span>
+                </label>
+            </div>
+
+            <div class="button-container">
+                <button type="button" class="back-button" onclick="history.back()">Go Back</button>
+                <button type="submit" id="startTestBtn">
+                    <a href="{% url 'candidate_tests_list' %}" id="btnfortest" class="btn btn-primary">
+                        View My Tests
+                    </a>
+                </button>
+            </div>
+        </form>
+
+        <div class="device-status">
+            <span class="status-item">
+                <span class="status-dot"></span>
+                Camera access will be requested
+            </span>
+            <span class="status-item">
+                <span class="status-dot"></span>
+                Microphone access will be requested
+            </span>
+            <span class="status-item">
+                <span class="status-dot"></span>
+                Fullscreen mode will be enabled
+            </span>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('consentForm');
+        const checkbox = document.querySelector('input[name="agree"]');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!checkbox.checked) {
+                alert("Please agree to the rules and consent to camera/microphone access.");
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('startTestBtn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Requesting permissions...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Request camera & mic access with specific constraints
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    }, 
+                    audio: true 
+                });
+                
+                // Stop all tracks immediately - we just needed permission
+                stream.getTracks().forEach(track => track.stop());
+                
+                // Show success message
+                alert("✅ Camera and microphone access granted. Starting your exam...");
+                
+                // Submit the form after permission is granted
+                form.submit();
+                
+            } catch (err) {
+                console.error('Permission error:', err);
+                
+                let errorMessage = "Camera and microphone access are required to start the test. ";
+                
+                if (err.name === 'NotAllowedError') {
+                    errorMessage += "Please allow access when prompted and try again.";
+                } else if (err.name === 'NotFoundError') {
+                    errorMessage += "No camera or microphone found on your device.";
+                } else {
+                    errorMessage += "Please check your device settings and try again.";
+                }
+                
+                alert(errorMessage);
+                
+                // Reset button
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Visual feedback for checkbox
+        checkbox.addEventListener('change', function() {
+            const consentBox = document.querySelector('.consent-checkbox');
+            if (this.checked) {
+                consentBox.style.borderColor = '#2563eb';
+                consentBox.style.backgroundColor = '#eff6ff';
+            } else {
+                consentBox.style.borderColor = '#e2e8f0';
+                consentBox.style.backgroundColor = '#f8fafc';
+            }
+        });
+    </script>
+</body>
+</html>

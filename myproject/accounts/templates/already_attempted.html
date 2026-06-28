@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Already Attempted | AI-Invigilator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-rose-50 to-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Container -->
+    <div class="max-w-2xl w-full">
+        
+        <!-- Animated Background Elements -->
+        <div class="absolute top-0 left-0 -z-10 w-full h-full overflow-hidden">
+            <div class="absolute -top-40 -left-40 w-80 h-80 bg-rose-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+            <div class="absolute -bottom-40 -right-40 w-80 h-80 bg-red-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-orange-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+        </div>
+
+        <!-- Warning Card -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border border-rose-200 overflow-hidden transform hover:scale-[1.02] transition-all duration-300">
+            
+            <!-- Red Top Bar -->
+            <div class="h-2 bg-gradient-to-r from-rose-500 via-red-500 to-orange-500"></div>
+            
+            <div class="p-8 md:p-12">
+                
+                <!-- Icon Section - Prominent Red -->
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <!-- Pulsing Circle -->
+                        <div class="absolute inset-0 bg-red-500 rounded-full animate-ping opacity-20"></div>
+                        
+                        <!-- Main Icon Circle -->
+                        <div class="relative w-24 h-24 bg-gradient-to-br from-rose-500 to-red-600 rounded-2xl shadow-xl 
+                                    flex items-center justify-center transform rotate-12 hover:rotate-0 transition-transform duration-500">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                </path>
+                            </svg>
+                        </div>
+                        
+                        <!-- Exclamation Mark -->
+                        <div class="absolute -top-2 -right-2 w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center 
+                                    shadow-lg border-2 border-white animate-bounce">
+                            <span class="text-white font-bold text-lg">!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Message - Red Themed -->
+                <h1 class="text-4xl md:text-5xl font-bold text-center mb-4">
+                    <span class="bg-gradient-to-r from-rose-600 via-red-600 to-orange-600 bg-clip-text text-transparent">
+                        Test Already Attempted
+                    </span>
+                </h1>
+
+                <!-- Warning Description -->
+                <div class="text-center mb-8">
+                    <p class="text-xl text-slate-600 mb-2">
+                        You have already completed this assessment
+                    </p>
+                    <div class="inline-flex items-center space-x-2 bg-rose-50 px-4 py-2 rounded-full">
+                        <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        <span class="text-rose-700 font-medium">Attempts are limited to one per test</span>
+                    </div>
+                </div>
+
+                <!-- Information Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    
+                    <!-- Attempt Info -->
+                    <div class="bg-rose-50/50 rounded-xl p-4 border border-rose-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-rose-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-rose-600 font-medium">ATTEMPT STATUS</p>
+                                <p class="text-sm font-bold text-rose-900">Already Attempted</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date Info (Dynamic) -->
+                    <div class="bg-orange-50/50 rounded-xl p-4 border border-orange-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-orange-600 font-medium">ATTEMPTED ON</p>
+                                <p class="text-sm font-bold text-orange-900">March 15, 2024</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Message Box - Prominent Red -->
+                <div class="bg-gradient-to-r from-rose-50 to-red-50 border-l-8 border-red-500 rounded-xl p-6 mb-8 shadow-md">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center shadow-lg">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-red-800 text-lg mb-2">Important Information</h3>
+                            <p class="text-red-700 mb-2">
+                                <span class="font-bold">Test Attempted Already:</span> You cannot retake this test as each candidate is allowed only one attempt.
+                            </p>
+                            <ul class="list-disc list-inside text-red-600 text-sm space-y-1">
+                                <li>Multiple attempts are not permitted for this assessment</li>
+                                <li>Your previous attempt has been recorded in the system</li>
+                                <li>Contact your administrator if you believe this is an error</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Link -->
+                <div class="text-center mt-6">
+                    <p class="text-slate-500 text-sm">
+                        Need help? <a href="#" class="text-red-500 hover:text-red-600 font-medium underline underline-offset-4">Contact Support</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Warning Banner -->
+        <div class="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                </div>
+                <p class="text-amber-800 text-sm">
+                    <span class="font-bold">Note:</span> If you experienced technical issues during your test, please contact support immediately.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optional: Simple version for minimal design -->
+    <div class="hidden"> <!-- Hidden by default, can be used as alternative -->
+        <div class="bg-red-50 border-l-8 border-red-500 rounded-lg p-6 shadow-lg">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-red-800 font-bold text-xl">Test Attempted Already</p>
+                    <p class="text-red-600">You have already completed this assessment. Multiple attempts are not allowed.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

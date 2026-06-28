@@ -1,0 +1,29 @@
+<h2>Candidate Test Results</h2>
+<table border="1">
+    <thead>
+        <tr>
+            <th>Candidate</th>
+            <th>Test</th>
+            <th>Question</th>
+            <th>Answer</th>
+            <th>Correct?</th>
+            <th>Submitted At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ans in results %}
+        <tr>
+            <td>{{ ans.candidate.username }}</td>
+            <td>{{ ans.test.title }}</td>
+            <td>{{ ans.question.text }}</td>
+            <td>{{ ans.answer_text }}</td>
+            <td>{{ ans.is_correct }}</td>
+            <td>{{ ans.submitted_at }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No submissions yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

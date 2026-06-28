@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Assessments | Candidate Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #0b1120 0%, #192132 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .portal-container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* Header */
+        .portal-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .portal-header h2 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .portal-header h2 span {
+            color: #818cf8;
+            font-weight: 500;
+        }
+
+        .header-underline {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #818cf8, #c084fc);
+            border-radius: 3px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        .stat-item strong {
+            color: #818cf8;
+            font-weight: 500;
+            margin-right: 0.3rem;
+        }
+
+        /* Main Card */
+        .tests-card {
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 40px 60px -20px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            color: #111827;
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .availability-badge {
+            background: #ecfdf3;
+            color: #067647;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        /* Table */
+        .table-container {
+            padding: 0 2rem 2rem 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1.2rem 0.5rem 1rem 0.5rem;
+            color: #6b7280;
+            font-weight: 400;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 1.2rem 0.5rem;
+            color: #1f2937;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #fafafa;
+        }
+
+        /* Test Name */
+        .test-name {
+            font-weight: 500;
+            color: #111827;
+            font-size: 1rem;
+        }
+
+        /* Start Button */
+        .btn-start {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            display: inline-block;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 15px -2px rgba(79, 70, 229, 0.3);
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+
+        .btn-start:active {
+            transform: translateY(0);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.2;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        /* Footer */
+        .portal-footer {
+            margin-top: 1.5rem;
+            text-align: right;
+            color: #6b7280;
+            font-size: 0.75rem;
+            letter-spacing: 0.02em;
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+                padding: 1.5rem;
+            }
+            
+            .table-container {
+                padding: 0 1.5rem 1.5rem 1.5rem;
+            }
+            
+            td, th {
+                padding: 1rem 0.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <!-- Header -->
+        <div class="portal-header">
+            <h2>
+                <span>✦</span> Available Assessments
+            </h2>
+            <div class="header-underline"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <strong>{{ tests|length }}</strong> tests available
+            </div>
+            <div class="stat-item">
+                <strong>⏱️</strong> timed assessments
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="tests-card">
+            <div class="card-header">
+                <h3>Test Library</h3>
+                <span class="availability-badge">● {{ tests|length }} open</span>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Assessment name</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in tests %}
+                        <tr>
+                            <td>
+                                <span class="test-name">{{ test.title }}</span>
+                            </td>
+                            <td>
+                                <a href="{% url 'start_test' test.id %}" class="btn-start">
+                                    Begin test →
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <p>No tests available at this time</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="portal-footer">
+            candidate portal • secure assessment platform
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheating Detection Dashboard</title>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts for typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        /* Header Section */
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e1e2f 0%, #2d2d44 100%);
+            padding: 40px 50px;
+            color: white;
+            border-bottom: 3px solid #ff4757;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .title-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .title-section i {
+            font-size: 3em;
+            color: #ff4757;
+            filter: drop-shadow(0 4px 6px rgba(255, 71, 87, 0.3));
+        }
+
+        .title-section h1 {
+            font-size: 2.2em;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .title-section .subtitle {
+            font-size: 0.9em;
+            color: #a0a0c0;
+            font-weight: 400;
+            margin-top: 5px;
+        }
+
+        /* Alert Stats Cards */
+        .alert-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px 35px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2.8em;
+            font-weight: 700;
+            color: #ff4757;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #c0c0e0;
+            letter-spacing: 1px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(255, 71, 87, 0.5);
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px rgba(255, 71, 87, 0.7);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 40px 50px;
+        }
+
+        /* Filters */
+        .filters-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1px solid #eef2f7;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-group i {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .filter-select, .filter-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #eef2f7;
+            border-radius: 12px;
+            font-size: 0.95em;
+            color: #2d3748;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-select:hover, .filter-input:hover {
+            border-color: #667eea;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        /* Table Section */
+        .table-wrapper {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2f7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+
+        th {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #1e293b;
+            font-weight: 700;
+            padding: 20px 25px;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        th i {
+            margin-right: 8px;
+            color: #667eea;
+        }
+
+        td {
+            padding: 18px 25px;
+            border-bottom: 1px solid #eef2f7;
+            color: #334155;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        /* Candidate Info */
+        .candidate-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .candidate-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .candidate-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .candidate-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .candidate-id {
+            font-size: 0.85em;
+            color: #64748b;
+        }
+
+        /* Event Badge */
+        .event-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-radius: 30px;
+            color: #dc2626;
+            font-weight: 600;
+            font-size: 0.9em;
+            border-left: 3px solid #dc2626;
+        }
+
+        .event-badge i {
+            font-size: 1.1em;
+        }
+
+        /* Time Info */
+        .time-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #64748b;
+        }
+
+        .time-info i {
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .time-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-full {
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .time-relative {
+            font-size: 0.85em;
+            color: #94a3b8;
+        }
+
+        /* Severity Indicator */
+        .severity-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .severity-high {
+            background: #dc2626;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+        }
+
+        .severity-medium {
+            background: #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+        }
+
+        .severity-low {
+            background: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px !important;
+        }
+
+        .empty-state-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .empty-state i {
+            font-size: 4em;
+            color: #cbd5e1;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3em;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard-header {
+                padding: 30px;
+            }
+            
+            .main-content {
+                padding: 30px;
+            }
+            
+            th, td {
+                padding: 15px 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .alert-stats {
+                justify-content: space-around;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .filters-section {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        tr {
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        /* @for $i from 1 through 20 {
+            tr:nth-child(#{$i}) {
+                animation-delay: #{$i * 0.05}s;
+            }
+        } */
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="title-section">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h1>Integrity Moniter</h1>
+                        <div class="subtitle">Real-time candidate behavior tracking</div>
+                    </div>
+                </div>
+                
+                <div class="alert-stats">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_events|default:"0" }}</div>
+                        <div class="stat-label">TOTAL ALERTS</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ high_severity_count|default:"0" }}</div>
+                        <div class="stat-label">HIGH SEVERITY</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{candidate_count}}</div>
+                        <div class="stat-label">CANDIDATES</div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="{% url 'clear_events' %}" class="btn btn-clear">
+                        <i class="fas fa-trash-alt"></i>
+                        Clear All Alerts
+                    </a>
+                    <button class="btn btn-secondary" onclick="window.location.reload()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Filters -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="filter-input" placeholder="Search candidates..." id="searchInput">
+                </div>
+                
+                <!-- <div class="filter-group">
+                    <i class="fas fa-filter"></i>
+                    <select class="filter-select" id="severityFilter">
+                        <option value="all">All Severities</option>
+                        <option value="high">High Severity</option>
+                        <option value="medium">Medium Severity</option>
+                        <option value="low">Low Severity</option>
+                    </select>
+                </div> -->
+                
+                <div class="filter-group">
+                    <i class="fas fa-calendar"></i>
+                    <select class="filter-select" id="timeFilter">
+                        <option value="all">All Time</option>
+                        <option value="today">Last 24 Hours</option>
+                        <option value="week">Last 7 Days</option>
+                        <option value="month">Last 30 Days</option>
+                    </select>
+                </div>
+                
+                <button class="search-btn" onclick="applyFilters()">
+                    <i class="fas fa-sliders-h"></i>
+                    Apply Filters
+                </button>
+            </div>
+            
+            <!-- Table -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Candidate</th>
+                            <th><i class="fas fa-exclamation-triangle"></i> Event</th>
+                            <th><i class="fas fa-clock"></i> Time</th>
+                            <th><i class="fas fa-chart-line"></i> Severity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td>
+                                <div class="candidate-info">
+                                    <div class="candidate-avatar">
+                                        {{ event.candidate.username|first|upper }}
+                                    </div>
+                                    <div class="candidate-details">
+                                        <span class="candidate-name">{{ event.candidate.username }}</span>
+                                        <span class="candidate-id">ID: {{ event.candidate.id|default:"N/A" }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <div class="event-badge">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ event.event }}
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <div class="time-info">
+                                    <i class="far fa-clock"></i>
+                                    <div class="time-detail">
+                                        <span class="time-full">{{ event.created_at|date:"M d, Y H:i:s" }}</span>
+                                        <span class="time-relative">{{ event.created_at|timesince }} ago</span>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <td>
+                                {% with severity=event.severity|default:"high" %}
+                                <span class="severity-indicator severity-{{ severity }}"></span>
+                                <span style="text-transform: capitalize;">{{ severity }}</span>
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <div class="empty-state-content">
+                                    <i class="fas fa-check-circle"></i>
+                                    <h3>No Integrity Violations Detected</h3>
+                                    <p>All candidates are following the examination guidelines. The monitoring system is actively watching for any suspicious behavior.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Table Footer -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; color: #64748b; font-size: 0.9em;">
+                <div>
+                    <i class="fas fa-database"></i>
+                    Showing {{ events|length }} of {{ total_events }} alerts
+                </div>
+                <div>
+                    <i class="fas fa-sync-alt"></i>
+                    Last updated: {% now "M d, Y H:i:s" %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript for filters (simplified) -->
+    <script>
+        function applyFilters() {
+            // In a real implementation, this would filter the table
+            // For now, just show a message
+            alert('Filters would be applied here in a production environment');
+        }
+        
+        // Real-time search functionality
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr:not(.empty-state)');
+            
+            rows.forEach(row => {
+                const candidateName = row.querySelector('.candidate-name')?.textContent.toLowerCase() || '';
+                if (candidateName.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

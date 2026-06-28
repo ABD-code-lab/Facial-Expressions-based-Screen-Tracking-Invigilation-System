@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Questions | {{ test.title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .header h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header h2 span {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            font-size: 0.9rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        .test-badge {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            color: #64748b;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .test-badge strong {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 30px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+            border-radius: 30px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Grid Layout */
+        .question-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 2rem;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.02), 0 6px 12px rgba(0,0,0,0.02);
+            padding: 2rem;
+            border: 1px solid #f1f5f9;
+        }
+
+        .form-header {
+            margin-bottom: 2rem;
+        }
+
+        .form-header h3 {
+            color: #1e293b;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #475569;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: #f8fafc;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.05);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-label {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        .option-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background: #f8fafc;
+        }
+
+        .option-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+        }
+
+        .select-wrapper {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .select-wrapper select {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: #f8fafc;
+            cursor: pointer;
+            appearance: none;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59,130,246,0.3);
+        }
+
+        /* Questions List */
+        .questions-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.02);
+            padding: 2rem;
+            border: 1px solid #f1f5f9;
+            height: fit-content;
+        }
+
+        .questions-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .questions-header h3 {
+            color: #1e293b;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .question-count {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 0.35rem 1rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .questions-list {
+            list-style: none;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .questions-list li {
+            padding: 1.25rem;
+            background: #f8fafc;
+            border-radius: 16px;
+            margin-bottom: 0.75rem;
+            border: 1px solid #f1f5f9;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .questions-list li:hover {
+            border-color: #3b82f6;
+            background: white;
+            transform: translateX(4px);
+        }
+
+        .question-number {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #3b82f6;
+            font-size: 0.9rem;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .question-text {
+            color: #1e293b;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #94a3b8;
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+        }
+
+        /* Scrollbar Styling */
+        .questions-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .questions-list::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .questions-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .questions-list::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Footer Actions */
+        .footer-actions {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn-secondary {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            color: #475569;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background: #f8fafc;
+        }
+
+        .btn-primary {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59,130,246,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Test Info -->
+        <div class="header">
+            <div class="header-top">
+                <h2>
+                    Add Questions 
+                    <span>{{ test.title }}</span>
+                </h2>
+                <div class="test-badge">
+                    <span>⏱️</span>
+                    <span><strong>{{ test.duration }}</strong> minutes</span>
+                </div>
+            </div>
+            <div class="progress-bar">
+                {% with total=questions|length %}
+                <div class="progress-fill" style="width: {{ total }}%"></div>
+                {% endwith %}
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="question-grid">
+            <!-- Question Form -->
+            <div class="form-card">
+                <div class="form-header">
+                    <h3>Create New Question</h3>
+                    <p>Fill in the details below to add a question to your test</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label>Question</label>
+                        <input type="text" name="question" class="question-input" placeholder="e.g., What is the capital of France?" required>
+                    </div>
+
+                    <div class="options-grid">
+                        <div class="option-item">
+                            <span class="option-label">A</span>
+                            <input type="text" name="option_a" class="option-input" placeholder="Enter option A" required>
+                        </div>
+                        <div class="option-item">
+                            <span class="option-label">B</span>
+                            <input type="text" name="option_b" class="option-input" placeholder="Enter option B" required>
+                        </div>
+                        <div class="option-item">
+                            <span class="option-label">C</span>
+                            <input type="text" name="option_c" class="option-input" placeholder="Enter option C" required>
+                        </div>
+                        <div class="option-item">
+                            <span class="option-label">D</span>
+                            <input type="text" name="option_d" class="option-input" placeholder="Enter option D" required>
+                        </div>
+                    </div>
+
+                    <div class="select-wrapper">
+                        <select name="correct_option" required>
+                            <option value="" disabled selected>Select correct option</option>
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                            <option value="D">Option D</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <span>➕</span>
+                        Add Question to Test
+                    </button>
+                </form>
+            </div>
+
+            <!-- Questions List -->
+            <div class="questions-card">
+                <div class="questions-header">
+                    <h3>Questions</h3>
+                    <span class="question-count">{{ questions|length }} added</span>
+                </div>
+
+                {% if questions %}
+                <ul class="questions-list">
+                    {% for q in questions %}
+                    <li>
+                        <span class="question-number">{{ forloop.counter }}</span>
+                        <span class="question-text">{{ q.question }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <p>No questions added yet</p>
+                    <p style="font-size: 0.85rem; margin-top: 0.5rem;">Use the form to add your first question</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="footer-actions">
+            <a href="/organization-dashboard" class="btn-secondary">
+                <span>←</span> Save and Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Auto-update progress bar
+        const questionCount = {{ questions|length }};
+        const progressBar = document.querySelector('.progress-fill');
+        
+        // Animate progress bar on new question add
+        if (progressBar) {
+            progressBar.style.transition = 'width 0.5s ease';
+        }
+
+        // Smooth scroll to new question
+        const questionsList = document.querySelector('.questions-list');
+        if (questionsList) {
+            questionsList.scrollTop = questionsList.scrollHeight;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Organization Subscription Payment</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f3f4f6 0%, #ffffff 50%, #eef2f6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .payment-card {
+            transition: all 0.3s ease;
+        }
+        .payment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .bank-box {
+            background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+            border: 1px solid #dbeafe;
+            transition: all 0.2s ease;
+        }
+        .bank-box:hover {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #e0e7ff 0%, #ffffff 100%);
+        }
+        .rules {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+            border: 1px solid #fed7aa;
+            transition: all 0.2s ease;
+        }
+        .rules:hover {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, #ffedd5 0%, #ffffff 100%);
+        }
+        .form-input {
+            transition: all 0.2s ease;
+            border: 2px solid #e5e7eb;
+        }
+        .form-input:hover {
+            border-color: #9ca3af;
+        }
+        .form-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+        button {
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
+        }
+        ul li {
+            transition: all 0.2s ease;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        ul li:hover {
+            background: rgba(245, 158, 11, 0.1);
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="w-full">
+    <!-- Breadcrumb -->
+    <div class="mb-4 text-sm text-gray-500">
+        <a href="{% url 'organization_dashboard' %}" class="hover:text-blue-600 transition-colors">Dashboard</a>
+        <i class="fas fa-chevron-right mx-2 text-xs"></i>
+        <span class="text-gray-700">Subscription Payment</span>
+    </div>
+
+    <!-- Main Payment Card -->
+    <div class="payment-card bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-800 px-8 py-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 rounded-xl p-3 backdrop-blur-sm">
+                    <i class="fas fa-credit-card text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Software Subscription Payment</h1>
+                    <p class="text-blue-100 text-sm mt-1">Complete your payment to activate subscription</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-8">
+            <!-- Bank Account Details -->
+            <div class="bank-box rounded-xl p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-university text-blue-600 mr-2"></i>
+                    Bank Account Details
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                        <span class="text-sm font-medium text-gray-600">Bank Name:</span>
+                        <span class="text-sm font-semibold text-gray-800">HBL Bank Ltd.</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                        <span class="text-sm font-medium text-gray-600">Account Title:</span>
+                        <span class="text-sm font-semibold text-gray-800">ABC Software Solutions</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                        <span class="text-sm font-medium text-gray-600">Account Number:</span>
+                        <span class="text-sm font-semibold text-gray-800 font-mono">1234567890123</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                        <span class="text-sm font-medium text-gray-600">IBAN:</span>
+                        <span class="text-sm font-semibold text-gray-800 font-mono">PK00HABB0000001234567890</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Rules & Regulations -->
+            <div class="rules rounded-xl p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                    <i class="fas fa-shield-alt text-orange-600 mr-2"></i>
+                    Payment Rules & Regulations
+                </h3>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-circle text-orange-500 text-xs mt-1.5"></i>
+                        <span>The subscription fee must be paid in full before account activation.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-circle text-orange-500 text-xs mt-1.5"></i>
+                        <span>Please mention your organization name in the transaction reference.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-circle text-orange-500 text-xs mt-1.5"></i>
+                        <span>Upload a clear screenshot or scanned copy of the payment receipt.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-circle text-orange-500 text-xs mt-1.5"></i>
+                        <span>Admin verification may take 12–24 working hours.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-circle text-orange-500 text-xs mt-1.5"></i>
+                        <span>Providing fake receipts will result in permanent account suspension.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-circle text-orange-500 text-xs mt-1.5"></i>
+                        <span>Subscription is valid for one year from the approval date.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Payment Form -->
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-building text-blue-500 mr-2"></i>
+                        Amount to be Paid
+                        <span class="text-red-500 ml-1">*</span>
+                    </label>
+                    <input type="text" name="org_name" placeholder="PKR 4500" 
+                           class="form-input w-full px-4 py-3 rounded-xl text-gray-700" readonly>
+                </div>
+                
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-building text-blue-500 mr-2"></i>
+                        Organization Name
+                        <span class="text-red-500 ml-1">*</span>
+                    </label>
+                    <input type="text" name="org_name" required value="{{ request.session.username }}" placeholder="Enter your organization name" 
+                           class="form-input w-full px-4 py-3 rounded-xl text-gray-700">
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-building text-blue-500 mr-2"></i>
+                        Organization Email
+                        <span class="text-red-500 ml-1">*</span>
+                    </label>
+                    <input type="email" name="org_email" required value="{{ request.session.email }}" placeholder="Enter your organization email" 
+                           class="form-input w-full px-4 py-3 rounded-xl text-gray-700">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-cloud-upload-alt text-purple-500 mr-2"></i>
+                        Upload Payment Receipt
+                        <span class="text-red-500 ml-1">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="file" name="receipt" accept="image/*" required 
+                               class="form-input w-full px-4 py-3 rounded-xl text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Accepted formats: JPG, PNG (max 5MB)</p>
+                </div>
+                
+                <button type="submit" class="w-full text-black bg-blue-400 font-semibold py-4 px-6 rounded-xl flex items-center justify-center gap-2">
+                    <i class="fas fa-check-circle"></i>
+                    Submit Payment
+                </button>
+            </form>
+
+            <!-- Back Link -->
+            <div class="mt-6 text-center">
+                <a href="/" class="text-sm text-gray-500 hover:text-blue-600 transition-colors inline-flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Badge -->
+    <div class="mt-4 text-center text-xs text-gray-400">
+        <i class="fas fa-lock mr-1"></i>
+        Secure Payment | SSL Encrypted
+    </div>
+</div>
+
+</body>
+</html>

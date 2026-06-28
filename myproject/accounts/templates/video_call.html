@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SecureStream • Organization Monitoring</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient light & glassmorphic backdrop */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 70% 40%, rgba(0, 180, 255, 0.08), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Main container */
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header area with refined gradient */
+        .monitoring-header {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(66, 153, 225, 0.3);
+            padding-bottom: 1rem;
+        }
+
+        .title-section h2 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            background: linear-gradient(135deg, #EFF3FF 0%, #A0C4FF 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-section h2::before {
+            content: "●";
+            color: #2ecc71;
+            font-size: 1.6rem;
+            text-shadow: 0 0 6px #2ecc71;
+            animation: pulse 1.8s infinite;
+        }
+
+        .room-badge {
+            background: rgba(15, 25, 45, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 100px;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #9bb8ff;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            font-family: 'SF Mono', monospace;
+            letter-spacing: 0.3px;
+        }
+
+        .room-badge span {
+            color: #fff;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        /* Grid layout for video walls */
+        .video-wall {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Primary remote video (candidate view) */
+        .primary-view {
+            background: #00000040;
+            border-radius: 28px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(72, 187, 255, 0.25);
+            box-shadow: 0 25px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 180, 255, 0.1) inset;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+        }
+
+        .primary-view:hover {
+            box-shadow: 0 30px 50px -20px rgba(0, 120, 255, 0.3), 0 0 0 1px rgba(72, 187, 255, 0.5) inset;
+            transform: scale(1.01);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #0a0c14;
+        }
+
+        #remoteVideo {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #0b0e17;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+        }
+
+        .video-label {
+            position: absolute;
+            bottom: 16px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #eef5ff;
+            letter-spacing: 0.3px;
+            border-left: 3px solid #3b82f6;
+            font-family: monospace;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .connection-badge {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #b9e6ff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: monospace;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #facc15;
+            box-shadow: 0 0 4px #facc15;
+            display: inline-block;
+        }
+
+        .status-dot.connected {
+            background-color: #2ecc71;
+            box-shadow: 0 0 6px #2ecc71;
+        }
+
+        /* local video (organization's own feed) - elegant floating card */
+        .self-preview-card {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 300px;
+            background: rgba(12, 18, 28, 0.8);
+            backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid rgba(100, 150, 255, 0.35);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.05) inset;
+            transition: all 0.25s ease;
+            z-index: 1000;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .self-preview-card:hover {
+            transform: scale(1.02);
+            border-color: rgba(59, 130, 246, 0.7);
+            box-shadow: 0 25px 40px -15px #0f172a;
+        }
+
+        .self-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 14px;
+            background: rgba(0, 0, 0, 0.5);
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #b9d0ff;
+            border-bottom: 1px solid rgba(72, 187, 255, 0.2);
+        }
+
+        #localVideo {
+            width: 100%;
+            background: #03060b;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* status console panel */
+        .status-panel {
+            margin-top: 1rem;
+            background: rgba(5, 10, 20, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.8rem;
+        }
+
+        .log-area {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            color: #9fb4ff;
+            font-size: 0.75rem;
+            background: #01010a70;
+            padding: 6px 12px;
+            border-radius: 40px;
+            letter-spacing: 0.2px;
+        }
+
+        .ice-state {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-state {
+            background: #111827;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+
+        /* animations */
+        @keyframes pulse {
+            0% { opacity: 0.6; text-shadow: 0 0 0px #2ecc71; }
+            100% { opacity: 1; text-shadow: 0 0 8px #2ecc71; }
+        }
+
+        /* responsive */
+        @media (max-width: 680px) {
+            body { padding: 1rem; }
+            .self-preview-card { width: 220px; bottom: 16px; right: 16px; }
+            .title-section h2 { font-size: 1.3rem; }
+            .monitoring-header { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* custom scroll */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0f1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c4c7c;
+            border-radius: 10px;
+        }
+
+        /* loader / fallback */
+        .loader-overlay {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="monitoring-header">
+        <div class="title-section">
+            <h2>Organization Monitoring</h2>
+        </div>
+        <div class="room-badge">
+            🔒 SECURE ROOM <span id="roomNameDisplay"></span>
+        </div>
+    </div>
+
+    <div class="video-wall">
+        <div class="primary-view">
+            <div class="video-container">
+                <video id="remoteVideo" autoplay playsinline style="width:100%; height:auto; background:#0a0c14;"></video>
+                <div class="video-label">
+                    🎥 CANDIDATE FEED • LIVE
+                </div>
+                <div class="connection-badge" id="remoteStatusBadge">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="connectionText">Establishing link</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-panel">
+        <div class="ice-state">
+            <span>🔌 WebRTC Engine</span>
+            <span class="badge-state" id="iceStateLabel">🟡 Initializing</span>
+        </div>
+        <div class="log-area" id="signalLog">
+            📡 waiting for signaling ...
+        </div>
+        <div class="log-area">
+            🎙️ Audio/Video • secure channel
+        </div>
+    </div>
+</div>
+
+<div class="self-preview-card">
+    <div class="self-header">
+        <span>📷 ORGANIZATION FEED (You)</span>
+        <span style="font-size:0.65rem;">local preview</span>
+    </div>
+    <video id="localVideo" autoplay muted playsinline></video>
+</div>
+
+<script>
+    (function() {
+        // Retrieve room name from Django/Jinja template
+        const roomName = "{{ room_name }}";
+        const roomDisplaySpan = document.getElementById('roomNameDisplay');
+        if (roomDisplaySpan) roomDisplaySpan.innerText = roomName || "monitoring-hub";
+        
+        // WebSocket signaling
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(
+            protocol + '//' + window.location.host + '/ws/webrtc/' + (roomName || 'default') + '/'
+        );
+        
+        // Peer connection with advanced STUN config
+        let peer = new RTCPeerConnection({
+            iceServers: [
+                { urls: "stun:stun.l.google.com:19302" },
+                { urls: "stun:stun1.l.google.com:19302" },
+                { urls: "stun:stun2.l.google.com:19302" }
+            ],
+            iceCandidatePoolSize: 10,
+            bundlePolicy: "max-bundle",
+            rtcpMuxPolicy: "require"
+        });
+        
+        let localStream = null;
+        let remoteStream = null;
+        
+        // DOM elements
+        const remoteVideo = document.getElementById("remoteVideo");
+        const localVideoElem = document.getElementById("localVideo");
+        const statusDotElem = document.getElementById("statusDot");
+        const connectionTextSpan = document.getElementById("connectionText");
+        const iceStateLabel = document.getElementById("iceStateLabel");
+        const signalLogSpan = document.getElementById("signalLog");
+        
+        // Helper: update status visuals
+        function updateConnectionUI(state, iceState) {
+            if (state === 'connected' || state === 'completed') {
+                statusDotElem.className = "status-dot connected";
+                connectionTextSpan.innerText = "● LIVE STREAM";
+                if (iceStateLabel) iceStateLabel.innerHTML = "✅ CONNECTED";
+                signalLogSpan.innerHTML = "🔗 WebRTC active • bidirectional media";
+            } 
+            else if (state === 'connecting' || state === 'new') {
+                statusDotElem.className = "status-dot";
+                connectionTextSpan.innerText = "⏳ connecting...";
+                iceStateLabel.innerHTML = "🟡 CONNECTING";
+                signalLogSpan.innerHTML = "📡 Negotiating connection...";
+            }
+            else if (state === 'failed' || state === 'disconnected') {
+                statusDotElem.className = "status-dot";
+                statusDotElem.style.backgroundColor = "#e74c3c";
+                statusDotElem.style.boxShadow = "0 0 6px #e74c3c";
+                connectionTextSpan.innerText = "⚠️ LINK OFFLINE";
+                iceStateLabel.innerHTML = "🔴 FAILED";
+                signalLogSpan.innerHTML = "⚠️ reconnection required";
+            }
+            else {
+                connectionTextSpan.innerText = "establishing";
+            }
+            
+            if (iceState) {
+                let iceText = "";
+                if (iceState === 'checking') iceText = "🔄 ICE checking";
+                else if (iceState === 'connected') iceText = "🔗 ICE stable";
+                else if (iceState === 'completed') iceText = "⚡ ICE completed";
+                else iceText = iceState;
+                if (iceStateLabel && !iceStateLabel.innerText.includes("CONNECTED")) {
+                    // keep connected style if already connected
+                }
+            }
+        }
+        
+        // Get organization media (camera + mic)
+        const constraints = { video: true, audio: true };
+        
+        navigator.mediaDevices.getUserMedia(constraints)
+            .then(stream => {
+                localStream = stream;
+                if (localVideoElem) localVideoElem.srcObject = stream;
+                console.log("✅ Organization media obtained");
+                signalLogSpan.innerHTML = "🎥 Local camera active • awaiting peer";
+                
+                // add all tracks to peer connection
+                stream.getTracks().forEach(track => {
+                    console.log(`➕ Adding local ${track.kind} track`);
+                    peer.addTrack(track, stream);
+                });
+                
+                // if connection already stable, restart ICE just in case
+                if (peer.signalingState === 'stable') {
+                    // No extra action, but we are ready for offers
+                }
+            })
+            .catch(err => {
+                console.error("❌ Media access error:", err);
+                signalLogSpan.innerHTML = "⚠️ Camera/Mic access denied • monitoring limited";
+                // fallback: we can still receive remote stream without local tracks? but we add dummy? 
+                // but better to inform user
+                let errorMsg = err.name === 'NotAllowedError' ? "Permission denied" : "Hardware error";
+                connectionTextSpan.innerText = "🎥 local media error";
+                iceStateLabel.innerHTML = "⚠️ NO LOCAL MEDIA";
+            });
+        
+        // CRITICAL: handle remote tracks (candidate's video/audio)
+        peer.ontrack = (event) => {
+            console.log(`📡 Remote track received: ${event.track.kind}`);
+            if (!remoteStream) {
+                remoteStream = new MediaStream();
+            }
+            remoteStream.addTrack(event.track);
+            if (remoteVideo) {
+                remoteVideo.srcObject = remoteStream;
+                remoteVideo.play().catch(e => console.warn("Autoplay blocked:", e));
+                signalLogSpan.innerHTML = "🎬 Remote stream attached • displaying candidate";
+            }
+        };
+        
+        // ICE candidate handling
+        peer.onicecandidate = (event) => {
+            if (event.candidate && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ candidate: event.candidate }));
+                console.log("📨 Sent ICE candidate");
+            } else if (event.candidate === null) {
+                console.log("ICE gathering complete");
+            }
+        };
+        
+        // Monitor connection state changes for rich UI
+        peer.onconnectionstatechange = () => {
+            const state = peer.connectionState;
+            console.log("🔁 Connection state:", state);
+            updateConnectionUI(state, peer.iceConnectionState);
+            if (state === 'connected') {
+                signalLogSpan.innerHTML = "✅ SECURE LINK ESTABLISHED • bidirectional video/audio";
+                if (statusDotElem) statusDotElem.className = "status-dot connected";
+            } else if (state === 'failed') {
+                signalLogSpan.innerHTML = "❌ Connection failed — check network & signaling";
+            } else if (state === 'disconnected') {
+                signalLogSpan.innerHTML = "⚠️ Peer disconnected, attempting recovery...";
+            }
+        };
+        
+        peer.oniceconnectionstatechange = () => {
+            const iceState = peer.iceConnectionState;
+            console.log("🧊 ICE state:", iceState);
+            if (iceState === 'connected' || iceState === 'completed') {
+                if (connectionTextSpan) connectionTextSpan.innerText = "● LIVE STREAM";
+                if (iceStateLabel) iceStateLabel.innerHTML = "⚡ ICE SECURE";
+            } else if (iceState === 'checking') {
+                if (iceStateLabel) iceStateLabel.innerHTML = "🔄 ICE NEGOTIATION";
+            } else if (iceState === 'failed') {
+                if (iceStateLabel) iceStateLabel.innerHTML = "❌ ICE FAILED";
+            }
+        };
+        
+        // Websocket signaling handlers
+        socket.onopen = () => {
+            console.log("🔌 WebSocket signaling established");
+            signalLogSpan.innerHTML = "📡 Signaling ready • waiting for remote offer";
+        };
+        
+        socket.onmessage = async (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                console.log("📨 Signaling message:", Object.keys(data));
+                
+                // Handle SDP offer from candidate (remote peer)
+                if (data.offer) {
+                    console.log("📞 Received OFFER, generating answer...");
+                    try {
+                        await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+                        const answer = await peer.createAnswer();
+                        await peer.setLocalDescription(answer);
+                        if (socket.readyState === WebSocket.OPEN) {
+                            socket.send(JSON.stringify({ answer: answer }));
+                            console.log("✅ Answer sent");
+                            signalLogSpan.innerHTML = "📤 Answer sent • negotiating media";
+                        }
+                    } catch (err) {
+                        console.error("Offer processing error:", err);
+                        signalLogSpan.innerHTML = "❌ Failed to process offer";
+                    }
+                }
+                
+                // Handle answer (in case this side initiated? but mostly we receive offer from candidate)
+                if (data.answer) {
+                    console.log("🔄 Received ANSWER, setting remote description");
+                    try {
+                        await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
+                        console.log("Remote description set (answer)");
+                        signalLogSpan.innerHTML = "🔁 Remote description applied";
+                    } catch (err) {
+                        console.error("Answer set error:", err);
+                    }
+                }
+                
+                // Handle ICE candidates
+                if (data.candidate) {
+                    console.log("🧩 Adding ICE candidate");
+                    try {
+                        await peer.addIceCandidate(new RTCIceCandidate(data.candidate));
+                        console.log("ICE candidate added successfully");
+                    } catch (err) {
+                        console.error("ICE candidate error:", err);
+                    }
+                }
+                
+                // Optional: handle any custom renegotiation
+            } catch (err) {
+                console.error("WebSocket parse error", err);
+            }
+        };
+        
+        socket.onerror = (err) => {
+            console.error("WebSocket error:", err);
+            signalLogSpan.innerHTML = "⚠️ Signaling error - refresh may be needed";
+        };
+        
+        socket.onclose = () => {
+            console.warn("WebSocket closed");
+            signalLogSpan.innerHTML = "🔴 Signaling lost • reconnecting required";
+            updateConnectionUI('failed', null);
+        };
+        
+        // additional trickle ICE optimization: restart if needed after local stream added late
+        window.addEventListener('load', () => {
+            // ensure video containers are ready
+            if (remoteVideo) {
+                remoteVideo.style.backgroundColor = "#080c14";
+            }
+            // display room name in console and badge
+            console.log(`Monitoring Room: ${roomName}`);
+        });
+        
+        // Advanced: if local stream added after negotiation, we restart? but ontrack will handle.
+        // Edge: auto-renegotiate if stream added after offer/answer? We'll keep as robust.
+        // For graceful degradation, attempt to recreate peer on failure? simplified but sufficient.
+        
+        // UI enhancement for better visibility if remote video hasn't loaded yet
+        setInterval(() => {
+            if (peer && peer.connectionState === 'connected' && remoteVideo && !remoteVideo.srcObject) {
+                // just a safety log
+                console.log("Remote video srcObject missing but connection connected - waiting for ontrack");
+            }
+        }, 3000);
+        
+        // add a listener to display video dimensions once playing
+        if (remoteVideo) {
+            remoteVideo.addEventListener('loadedmetadata', () => {
+                console.log(`Remote video dimensions: ${remoteVideo.videoWidth}x${remoteVideo.videoHeight}`);
+                signalLogSpan.innerHTML = "📺 Remote video active • streaming live";
+            });
+        }
+        
+        // Helper for clean UI / professional subtle logging
+        console.log("🔷 Advanced Monitoring Interface Ready");
+    })();
+</script>
+</body>
+</html>

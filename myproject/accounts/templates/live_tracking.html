@@ -1,0 +1,20 @@
+{% for test in live_tests %}
+
+<div style="border:1px solid green; padding:10px; margin:10px; border-radius: 10px;">
+    
+    <strong>{{ test.name }}</strong>
+    <span style="color:green;">(LIVE)</span>
+
+    <br><br>
+
+    <a href="{% url 'video_call' test.id %}">
+        <button>Monitor Now</button>
+    </a>
+
+</div>
+
+{% empty %}
+
+<p>No live tests</p>
+
+{% endfor %}
